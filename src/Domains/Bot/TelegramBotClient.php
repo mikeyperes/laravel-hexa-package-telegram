@@ -4,7 +4,9 @@ namespace hexa_package_telegram\Domains\Bot;
 
 use hexa_package_telegram\Domains\Config\TelegramConfigRepository;
 use hexa_package_telegram\DTOs\TelegramDeliveryResult;
-use Illuminate\Support\Facades\Http;
+use GuzzleHttp\Utils;
+use hexa_core\Security\Http\OutboundHttpResponse;
+use hexa_core\Security\Http\SafeOutboundHttpClient;
 
 class TelegramBotClient
 {
@@ -18,7 +20,7 @@ class TelegramBotClient
         }
 
         try {
-            $response = Http::timeout(10)->get($this->buildUrl("getMe", $botToken));
+            $response = $this->apiRequest("GET", "getMe", $botToken, 10);
             $data = $response->json() ?: [];
 
             if ($response->successful() && ($data["ok"] ?? false)) {
@@ -50,7 +52,7 @@ class TelegramBotClient
         }
 
         try {
-            $response = Http::timeout(15)->post($this->buildUrl("setWebhook", $botToken), [
+            $response = $this->apiRequest("POST", "setWebhook", $botToken, 15, [
                 "url" => $targetUrl,
                 "secret_token" => $secretToken,
             ]);
@@ -74,7 +76,7 @@ class TelegramBotClient
         }
 
         try {
-            $response = Http::timeout(10)->get($this->buildUrl("getWebhookInfo", $botToken));
+            $response = $this->apiRequest("GET", "getWebhookInfo", $botToken, 10);
             $data = $response->json() ?: [];
 
             if ($response->successful() && ($data["ok"] ?? false)) {
@@ -126,7 +128,7 @@ class TelegramBotClient
                 "text" => $message,
                 "show_alert" => false,
             ], $options);
-            $response = Http::timeout(10)->post($this->buildUrl("answerCallbackQuery", $botToken), $payload);
+            $response = $this->apiRequest("POST", "answerCallbackQuery", $botToken, 10, $payload);
             $data = $response->json() ?: [];
 
             if ($response->successful() && ($data["ok"] ?? false)) {
@@ -147,7 +149,7 @@ class TelegramBotClient
         }
 
         try {
-            $response = Http::timeout(15)->post($this->buildUrl("sendMessage", $botToken), array_merge($payload, ["chat_id" => $chatId]));
+            $response = $this->apiRequest("POST", "sendMessage", $botToken, 15, array_merge($payload, ["chat_id" => $chatId]));
             $data = $response->json() ?: [];
 
             if ($response->successful() && ($data["ok"] ?? false)) {
@@ -161,6 +163,30 @@ class TelegramBotClient
         } catch (\Throwable $e) {
             return TelegramDeliveryResult::failure("Error: " . $e->getMessage());
         }
+    }
+
+    /**
+     * Sends a bot request through Core and preserves Telegram's JSON wire format.
+     *
+     * @param array<string, mixed>|null $payload
+     */
+    private function apiRequest(string $method, string $operation, string $botToken, int $timeout, ?array $payload = null): OutboundHttpResponse
+    {
+        // Summary: Send bot API calls through the guarded transport.
+        // Issue: Laravel's HTTP facade sent these operations outside Core's destination policy.
+        // Solution: Core pins Telegram's destination while retaining the token path, timeouts and payload.
+        // Test: test_webhook_registration_sends_the_same_secret_token_to_telegram.
+        $headers = ['User-Agent' => Utils::defaultUserAgent()];
+        if ($payload !== null) {
+            $headers['Content-Type'] = 'application/json';
+        }
+
+        return app(SafeOutboundHttpClient::class)->request($method, $this->buildUrl($operation, $botToken), [
+            'headers' => $headers,
+            'body' => $payload === null ? null : json_encode($payload, JSON_THROW_ON_ERROR),
+            'timeout' => $timeout,
+            'max_redirects' => 5,
+        ]);
     }
 
     protected function buildUrl(string $method, string $token): string
