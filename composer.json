@@ -2,10 +2,11 @@
     "name": "hexawebsystems/laravel-hexa-package-telegram",
     "description": "Telegram bot notifications and commands for the Hexa Core framework.",
     "type": "library",
-    "version": "4.1.1",
+    "version": "4.1.2",
     "license": "proprietary",
     "require": {
-        "php": "^8.2"
+        "php": "^8.2",
+        "hexawebsystems/laravel-hexa-core": "^11.4.224"
     },
     "autoload": {
         "psr-4": {

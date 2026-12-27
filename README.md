@@ -8,13 +8,13 @@ Sends messages through one or more Telegram bots, receives what people write to 
 - Package slug: `telegram`
 - Composer name: `hexawebsystems/laravel-hexa-package-telegram`
 - PHP namespace: `hexa_package_telegram`
-- Version: `4.1.1`
+- Version: `4.1.2`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools
 
 - PHP `^8.2`.
-- Hexa Core: guarded web requests (`SafeOutboundHttpClient`), encrypted credentials, settings, people, sign-in checks, page scripts, documentation page and the package list. Not declared in `composer.json`.
+- `hexawebsystems/laravel-hexa-core` `^11.4.224`: guarded web requests (`SafeOutboundHttpClient`), encrypted credentials, settings, people, sign-in checks, page scripts, documentation page and the package list.
 
 ## Features
 
