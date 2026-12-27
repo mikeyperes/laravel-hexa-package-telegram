@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.3.1 - 2026-12-27
+- Removed: `TelegramTwoFactorTransportContract` and `TelegramTwoFactorTransport`, which nothing uses since 4.3.0. Update Hexa Core to 11.15.1 first: an older one still looks for the first of them, and every page would fail.
+
 ## 4.3.0 - 2026-12-27
 - Added: The package signs up with Hexa Core as the way sign-in codes reach Telegram (`TelegramSignInChannel`, Core's `SignInCodeChannels`). Links, codes and messages are the same as before. Needs Hexa Core 11.15.1 or newer.
 - Changed: `config/telegram.php` holds `bot_token` and `bot_username`. The package reads its environment values itself; before, it read them from Hexa Core's settings file.

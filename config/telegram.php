@@ -1,6 +1,6 @@
 <?php
 return [
-    'version' => '4.3.0',
+    'version' => '4.3.1',
     'bot_token' => env('TELEGRAM_BOT_TOKEN', ''),
     'bot_username' => env('TELEGRAM_BOT_USERNAME', ''),
     'inbound_handlers' => [],
