@@ -8,7 +8,7 @@ Sends messages through one or more Telegram bots, receives what people write to 
 - Package slug: `telegram`
 - Composer name: `hexawebsystems/laravel-hexa-package-telegram`
 - PHP namespace: `hexa_package_telegram`
-- Version: `4.1.2`
+- Version: `4.2.0`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools

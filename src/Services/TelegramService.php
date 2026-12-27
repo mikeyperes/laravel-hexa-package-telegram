@@ -5,6 +5,7 @@ namespace hexa_package_telegram\Services;
 use hexa_package_telegram\Contracts\TelegramPushContract;
 use hexa_package_telegram\Domains\Bot\TelegramBotClient;
 
+/** The older entry point for the active bot. It delivers what it is given; what a message says belongs to the app that sends it. */
 class TelegramService
 {
     public function __construct(
@@ -35,45 +36,5 @@ class TelegramService
     public function sendMessageWithButtons(string $message, array $buttons, ?string $chatId = null): array
     {
         return $this->push->sendRichMessage($message, $buttons, $chatId)->toArray();
-    }
-
-    /**
-     * Deprecated compatibility wrapper.
-     */
-    public function sendArticleApproval(int $articleId, string $title, string $siteName, int $wordCount, ?string $chatId = null): array
-    {
-        $message = "<b>Article Ready for Review</b>\n\n"
-            . "<b>Title:</b> {$title}\n"
-            . "<b>Site:</b> {$siteName}\n"
-            . "<b>Words:</b> {$wordCount}\n"
-            . "<b>ID:</b> {$articleId}";
-
-        $buttons = [
-            [
-                ['text' => 'Approve & Publish', 'callback_data' => "publish:{$articleId}"],
-                ['text' => 'Redraft', 'callback_data' => "redraft:{$articleId}"],
-            ],
-            [
-                ['text' => 'Re-pick Photos', 'callback_data' => "rephotos:{$articleId}"],
-                ['text' => 'View Article', 'callback_data' => "view:{$articleId}"],
-            ],
-        ];
-
-        return $this->sendMessageWithButtons($message, $buttons, $chatId);
-    }
-
-    /**
-     * Deprecated compatibility wrapper.
-     */
-    public function notifyPublished(string $title, string $siteName, ?string $wpUrl = null, ?string $chatId = null): array
-    {
-        $message = "Published: <b>{$title}</b>\n"
-            . "Site: {$siteName}";
-
-        if ($wpUrl) {
-            $message .= "\n<a href=\"{$wpUrl}\">View Post</a>";
-        }
-
-        return $this->sendMessage($message, $chatId);
     }
 }
