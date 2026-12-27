@@ -4,7 +4,7 @@ namespace hexa_package_telegram\Domains\Webhooks;
 
 use hexa_package_telegram\Domains\Bot\TelegramBotClient;
 use hexa_package_telegram\Domains\Config\TelegramConfigRepository;
-use hexa_package_telegram\Domains\TwoFactor\TelegramTwoFactorTransport;
+use hexa_package_telegram\Domains\TwoFactor\TelegramSignInChannel;
 use hexa_package_telegram\DTOs\TelegramDeliveryResult;
 
 class TelegramWebhookService
@@ -12,7 +12,7 @@ class TelegramWebhookService
     public function __construct(
         protected TelegramBotClient $botClient,
         protected TelegramConfigRepository $config,
-        protected TelegramTwoFactorTransport $twoFactor,
+        protected TelegramSignInChannel $twoFactor,
         protected TelegramInboundRouter $router,
     ) {}
 

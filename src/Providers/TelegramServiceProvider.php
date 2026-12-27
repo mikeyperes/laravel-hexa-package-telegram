@@ -3,13 +3,12 @@
 namespace hexa_package_telegram\Providers;
 
 use hexa_package_telegram\Contracts\TelegramPushContract;
-use hexa_package_telegram\Contracts\TelegramTwoFactorTransportContract;
 use hexa_package_telegram\Domains\Bot\TelegramBotClient;
 use hexa_package_telegram\Domains\Config\TelegramConfigRepository;
 use hexa_package_telegram\Domains\DeliveryLogs\TelegramDeliveryLogger;
 use hexa_package_telegram\Domains\Push\TelegramPushService;
 use hexa_package_telegram\Domains\Recipients\TelegramRecipientResolver;
-use hexa_package_telegram\Domains\TwoFactor\TelegramTwoFactorTransport;
+use hexa_package_telegram\Domains\TwoFactor\TelegramSignInChannel;
 use hexa_package_telegram\Domains\Webhooks\TelegramWebhookService;
 use hexa_package_telegram\Domains\Webhooks\TelegramInboundRouter;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -17,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use hexa_core\Support\PackageAssetRegistry;
+use hexa_core\TwoFactor\Services\SignInCodeChannels;
 use hexa_package_telegram\Services\TelegramService;
 
 class TelegramServiceProvider extends ServiceProvider
@@ -31,9 +31,8 @@ class TelegramServiceProvider extends ServiceProvider
         $this->app->singleton(TelegramInboundRouter::class);
         $this->app->singleton(TelegramWebhookService::class);
         $this->app->singleton(TelegramPushContract::class, TelegramPushService::class);
-        $this->app->singleton(TelegramTwoFactorTransportContract::class, TelegramTwoFactorTransport::class);
         $this->app->singleton(TelegramPushService::class, TelegramPushService::class);
-        $this->app->singleton(TelegramTwoFactorTransport::class, TelegramTwoFactorTransport::class);
+        $this->app->singleton(TelegramSignInChannel::class);
         $this->app->singleton(TelegramService::class);
     }
 
@@ -59,6 +58,8 @@ class TelegramServiceProvider extends ServiceProvider
             'raw-tools.js',
             'settings.js',
         ]);
+
+        app(SignInCodeChannels::class)->register(TelegramSignInChannel::class);
 
         $registry = app(\hexa_core\Services\PackageRegistryService::class);
         $registry->registerSidebarSettingsLink('Telegram', 'settings.telegram', 42);

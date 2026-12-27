@@ -45,7 +45,7 @@ class TelegramConfigRepository
             return $legacyPlain;
         }
 
-        $env = (string) config("hws.telegram.bot_token", "");
+        $env = (string) config("telegram.bot_token", "");
         return $env !== "" ? $env : null;
     }
 
@@ -58,7 +58,7 @@ class TelegramConfigRepository
         if ($username === "" && $key === self::DEFAULT_BOT_KEY) {
             $username = (string) (Setting::getValue("telegram_bot_username", "")
                 ?: Setting::getValue("2fa_telegram_bot_username", "")
-                ?: config("hws.telegram.bot_username", ""));
+                ?: config("telegram.bot_username", ""));
         }
 
         return trim($username, "@ \t\n\r");
@@ -414,7 +414,7 @@ class TelegramConfigRepository
             "key" => self::DEFAULT_BOT_KEY,
             "name" => "Default Telegram Bot",
             "purpose" => "Legacy/default package bot used when no feature-specific bot is selected.",
-            "bot_username" => Setting::getValue("telegram_bot_username", "") ?: Setting::getValue("2fa_telegram_bot_username", "") ?: config("hws.telegram.bot_username", ""),
+            "bot_username" => Setting::getValue("telegram_bot_username", "") ?: Setting::getValue("2fa_telegram_bot_username", "") ?: config("telegram.bot_username", ""),
             "default_chat_id" => Setting::getValue("telegram_default_chat_id", "") ?: Setting::getValue("telegram_chat_id", ""),
             "enabled" => true,
         ], self::DEFAULT_BOT_KEY);
@@ -424,7 +424,7 @@ class TelegramConfigRepository
     {
         return !empty(Setting::getValue("2fa_telegram_bot_token", ""))
             || !empty(Setting::getValue("telegram_bot_token", ""))
-            || !empty(config("hws.telegram.bot_token", ""));
+            || !empty(config("telegram.bot_token", ""));
     }
 
     protected function legacyConfigExists(): bool

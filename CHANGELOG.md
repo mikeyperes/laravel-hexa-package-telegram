@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.3.0 - 2026-12-27
+- Added: The package signs up with Hexa Core as the way sign-in codes reach Telegram (`TelegramSignInChannel`, Core's `SignInCodeChannels`). Links, codes and messages are the same as before. Needs Hexa Core 11.15.1 or newer.
+- Changed: `config/telegram.php` holds `bot_token` and `bot_username`. The package reads its environment values itself; before, it read them from Hexa Core's settings file.
+- Deprecated: `TelegramTwoFactorTransportContract` and `TelegramTwoFactorTransport`. Nothing uses them any more; the next version removes them.
+
 ## 4.2.0 - 2026-12-27
 - Removed: `TelegramService::sendArticleApproval()` and `notifyPublished()`, two messages about Publish's articles. Publish words them itself since its version 18.63.10, and nothing else called them. This package only delivers.
 

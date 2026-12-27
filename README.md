@@ -8,13 +8,13 @@ Sends messages through one or more Telegram bots, receives what people write to 
 - Package slug: `telegram`
 - Composer name: `hexawebsystems/laravel-hexa-package-telegram`
 - PHP namespace: `hexa_package_telegram`
-- Version: `4.2.0`
+- Version: `4.3.0`
 - Installed on: Billing, Code, Publish
 
 ## Required packages and tools
 
 - PHP `^8.2`.
-- `hexawebsystems/laravel-hexa-core` `^11.4.224`: guarded web requests (`SafeOutboundHttpClient`), encrypted credentials, settings, people, sign-in checks, page scripts, documentation page and the package list.
+- `hexawebsystems/laravel-hexa-core` `^11.15.1`: the sign-up for sign-in codes, guarded web requests (`SafeOutboundHttpClient`), encrypted credentials, settings, people, sign-in checks, page scripts, documentation page and the package list.
 
 ## Features
 
@@ -34,7 +34,7 @@ Telegram sends updates to the addresses below. Each is checked by a secret first
 
 ### Two-factor sign-in
 
-`TelegramTwoFactorTransportContract` links a person's Telegram to their account and sends the code. Main file: `src/Domains/TwoFactor/TelegramTwoFactorTransport.php`.
+The package signs up with Core's `SignInCodeChannels`. It links a person's Telegram to their account and sends the codes Core makes; Core checks them and decides when the method is on. Main file: `src/Domains/TwoFactor/TelegramSignInChannel.php`.
 
 ## How it is used
 
@@ -85,6 +85,7 @@ Read, and set elsewhere or earlier: `2fa_method_telegram` (Core's switch for two
 
 `config/telegram.php` holds `version` and:
 
+- `bot_token` (`TELEGRAM_BOT_TOKEN`) and `bot_username` (`TELEGRAM_BOT_USERNAME`): the first bot, used only when nothing is saved on the settings page.
 - `inbound_handlers`: the classes that take incoming messages.
 - `webhook_secret_token` (`HWS_TELEGRAM_WEBHOOK_SECRET_TOKEN`): the secret of incoming updates; when empty, one is made from the app's key.
 - `webhook_max_payload_bytes` (`HWS_TELEGRAM_WEBHOOK_MAX_PAYLOAD_BYTES`, 1 MB) and `webhook_throttle_per_minute` (`HWS_TELEGRAM_WEBHOOK_THROTTLE_PER_MINUTE`, 120, at most 600).
@@ -116,6 +117,6 @@ A class that implements `TelegramInboundHandlerContract` (`supports`, `handle`),
 
 ## Tests
 
-Covered: refused and accepted updates, their size and limit, each bot's own secret, and the pages' scripts. No live request.
+Covered: linking and signing in with a code through Core's pages, refused and accepted updates, their size and limit, each bot's own secret, and the pages' scripts. No live request.
 
 Run from the application root: `php scripts/test-packages.php --package=laravel-hexa-package-telegram`
